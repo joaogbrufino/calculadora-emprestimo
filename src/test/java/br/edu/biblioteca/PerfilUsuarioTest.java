@@ -18,6 +18,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 @DisplayName("PerfilUsuario.porCodigo")
 class PerfilUsuarioTest {
 
+    /** Código que não corresponde a nenhum perfil cadastrado. */
+    private static final String CODIGO_DESCONHECIDO = "VISITANTE";
+
     @ParameterizedTest(name = "\"{0}\" -> {1}")
     @CsvSource({
         "GRADUACAO,       GRADUACAO",
@@ -32,21 +35,21 @@ class PerfilUsuarioTest {
         PerfilUsuario perfil = PerfilUsuario.porCodigo(codigo);
 
         // Assert
-        assertEquals(perfilEsperado, perfil);
+        assertEquals(perfilEsperado, perfil, "Código \"" + codigo + "\"");
     }
 
     @Test
     @DisplayName("CT22 - Código desconhecido lança IllegalArgumentException")
     void codigoDesconhecidoLancaIllegalArgumentException() {
         // Arrange
-        String codigo = "VISITANTE";
+        String codigo = CODIGO_DESCONHECIDO;
 
         // Act
         IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
                 () -> PerfilUsuario.porCodigo(codigo));
 
         // Assert
-        assertTrue(erro.getMessage().contains("VISITANTE"));
+        assertTrue(erro.getMessage().contains(CODIGO_DESCONHECIDO), "Mensagem cita o código recebido");
     }
 
     @ParameterizedTest(name = "código = \"{0}\"")
@@ -57,6 +60,7 @@ class PerfilUsuarioTest {
         // Arrange (entrada fornecida pelas fontes do teste parametrizado)
 
         // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> PerfilUsuario.porCodigo(codigo));
+        assertThrows(IllegalArgumentException.class, () -> PerfilUsuario.porCodigo(codigo),
+                "Código nulo ou em branco deve ser recusado");
     }
 }

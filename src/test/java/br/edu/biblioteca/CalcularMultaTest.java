@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +21,16 @@ import org.junit.jupiter.params.provider.EnumSource;
 @DisplayName("RF02 - calcularMulta")
 class CalcularMultaTest {
 
+    /** Atraso dentro da faixa de R$ 2,50 por dia, usado no teste de formato monetário. */
+    private static final int DIAS_FAIXA_INICIAL = 7;
+    /** Atraso dentro da faixa excedente, usado para comparar os perfis. */
+    private static final int DIAS_FAIXA_EXCEDENTE = 20;
+    /** Atraso qualquer acima da tolerância, usado com perfil nulo. */
+    private static final int DIAS_ACIMA_DA_TOLERANCIA = 5;
+    /** Casas decimais esperadas em valores monetários. */
+    private static final int CASAS_DECIMAIS = 2;
+
+    /** Objeto em teste, recriado antes de cada caso. */
     private CalculadoraEmprestimo calculadora;
 
     @BeforeEach
@@ -70,13 +81,13 @@ class CalcularMultaTest {
     @DisplayName("CT38 - Multa é BigDecimal com 2 casas decimais")
     void multaERetornadaComDuasCasasDecimais() {
         // Arrange
-        int diasAtraso = 7;
+        int diasAtraso = DIAS_FAIXA_INICIAL;
 
         // Act
         BigDecimal multa = calculadora.calcularMulta(diasAtraso, PerfilUsuario.PROFESSOR);
 
         // Assert
-        assertEquals(2, multa.scale());
+        assertEquals(CASAS_DECIMAIS, multa.scale(), "Valor monetário com 2 casas decimais");
     }
 
     // ---------------------------------------------------------------------
@@ -125,13 +136,13 @@ class CalcularMultaTest {
     @DisplayName("CT37 - A multa não varia conforme o perfil")
     void multaNaoVariaConformeOPerfil(PerfilUsuario perfil) {
         // Arrange
-        int diasAtraso = 20;
+        int diasAtraso = DIAS_FAIXA_EXCEDENTE;
 
         // Act
         BigDecimal multa = calculadora.calcularMulta(diasAtraso, perfil);
 
         // Assert
-        assertEquals(new BigDecimal("75.00"), multa);
+        assertEquals(new BigDecimal("75.00"), multa, "Multa de 20 dias para " + perfil);
     }
 
     // ---------------------------------------------------------------------
@@ -149,7 +160,7 @@ class CalcularMultaTest {
                 () -> calculadora.calcularMulta(diasAtraso, PerfilUsuario.GRADUACAO));
 
         // Assert
-        assertTrue(erro.getMessage().contains("dias"));
+        assertTrue(erro.getMessage().contains("dias"), "Mensagem cita os dias de atraso");
     }
 
     @Test
@@ -160,9 +171,9 @@ class CalcularMultaTest {
 
         // Act
         IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
-                () -> calculadora.calcularMulta(5, perfil));
+                () -> calculadora.calcularMulta(DIAS_ACIMA_DA_TOLERANCIA, perfil));
 
         // Assert
-        assertTrue(erro.getMessage().toLowerCase().contains("perfil"));
+        assertTrue(erro.getMessage().toLowerCase(Locale.ROOT).contains("perfil"), "Mensagem cita o perfil");
     }
 }

@@ -12,7 +12,7 @@ com mensagens no padrão [Conventional Commits](https://www.conventionalcommits.
 
 ## Tecnologias
 
-Java 17 · Maven (via Maven Wrapper) · JUnit 5 · JaCoCo
+Java 17 · Maven (via Maven Wrapper) · JUnit 5 · JaCoCo · PMD · Checkstyle
 
 ## Requisitos
 
@@ -37,6 +37,17 @@ cobertura de ramos ou de linhas ficar abaixo de 90%**.
 | Resultado dos testes | terminal e `target/surefire-reports/` |
 | Relatório de cobertura (linhas e ramos) | `target/site/jacoco/index.html` |
 
+### Análise estática
+
+```bash
+.\mvnw.cmd test-compile pmd:check checkstyle:check     # Windows
+./mvnw test-compile pmd:check checkstyle:check         # Linux/macOS/Git Bash
+```
+
+A análise cobre o código de produção **e os testes**. Os apontamentos aparecem no terminal (`PMD Failure` / `[WARN]`) e em `target/pmd.xml` e
+`target/checkstyle-result.xml`. Regras em `config/pmd/regras-pmd.xml` e
+`config/checkstyle/checkstyle.xml`.
+
 ## Estrutura
 
 ```
@@ -47,5 +58,6 @@ src/main/java/br/edu/biblioteca/
   PendenciaFinanceiraException.java
   LimiteEmprestimoExcedidoException.java
 src/test/java/br/edu/biblioteca/  # testes unitários (padrão AAA)
+config/                           # regras do PMD e do Checkstyle
 docs/                             # casos de teste, cobertura e análises
 ```

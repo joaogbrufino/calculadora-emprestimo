@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * RF02 — Cálculo de Multa por Atraso. Casos documentados em docs/casos-de-teste.md.
@@ -76,6 +77,61 @@ class CalcularMultaTest {
 
         // Assert
         assertEquals(2, multa.scale());
+    }
+
+    // ---------------------------------------------------------------------
+    // Acima de 10 dias (CV13) e teto de R$ 150,00 (CV14)
+    // ---------------------------------------------------------------------
+
+    @ParameterizedTest(name = "{0} - {1} dias de atraso = R$ {2}")
+    @CsvSource({
+        "CT30, 11, 30.00",
+        "CT31, 20, 75.00",
+        "CT32, 34, 145.00"
+    })
+    @DisplayName("CT30/CT31/CT32 - Acima de 10 dias cobra R$ 25,00 + R$ 5,00 por dia excedente")
+    void atrasoAcimaDeDezDiasCobraCincoReaisPorDiaExcedente(String caso, int diasAtraso,
+            BigDecimal multaEsperada) {
+        // Arrange
+        PerfilUsuario perfil = PerfilUsuario.POS_GRADUACAO;
+
+        // Act
+        BigDecimal multa = calculadora.calcularMulta(diasAtraso, perfil);
+
+        // Assert
+        assertEquals(multaEsperada, multa, caso);
+    }
+
+    @ParameterizedTest(name = "{0} - {1} dias de atraso = R$ 150.00 (teto)")
+    @CsvSource({
+        "CT33, 35",
+        "CT34, 36",
+        "CT35, 2147483647"
+    })
+    @DisplayName("CT33/CT34/CT35 - A multa nunca ultrapassa o teto de R$ 150,00")
+    void multaNuncaUltrapassaOTeto(String caso, int diasAtraso) {
+        // Arrange
+        BigDecimal teto = new BigDecimal("150.00");
+
+        // Act
+        BigDecimal multa = calculadora.calcularMulta(diasAtraso, PerfilUsuario.PROFESSOR);
+
+        // Assert
+        assertEquals(teto, multa, caso);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(PerfilUsuario.class)
+    @DisplayName("CT37 - A multa não varia conforme o perfil")
+    void multaNaoVariaConformeOPerfil(PerfilUsuario perfil) {
+        // Arrange
+        int diasAtraso = 20;
+
+        // Act
+        BigDecimal multa = calculadora.calcularMulta(diasAtraso, perfil);
+
+        // Assert
+        assertEquals(new BigDecimal("75.00"), multa);
     }
 
     // ---------------------------------------------------------------------

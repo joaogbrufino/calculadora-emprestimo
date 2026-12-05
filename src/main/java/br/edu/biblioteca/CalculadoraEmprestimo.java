@@ -56,6 +56,16 @@ public class CalculadoraEmprestimo {
         if (diasAtraso <= 3) {
             return new BigDecimal("0.00");
         }
-        return new BigDecimal("2.50").multiply(BigDecimal.valueOf(diasAtraso)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal multa;
+        if (diasAtraso <= 10) {
+            multa = new BigDecimal("2.50").multiply(BigDecimal.valueOf(diasAtraso));
+        } else {
+            multa = new BigDecimal("25.00")
+                    .add(new BigDecimal("5.00").multiply(BigDecimal.valueOf(diasAtraso - 10)));
+        }
+        if (multa.compareTo(new BigDecimal("150.00")) > 0) {
+            multa = new BigDecimal("150.00");
+        }
+        return multa.setScale(2, RoundingMode.HALF_UP);
     }
 }

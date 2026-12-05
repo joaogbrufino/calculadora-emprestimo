@@ -1,10 +1,15 @@
 package br.edu.biblioteca;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * RF01 — Elegibilidade e Prazo de Empréstimo. Casos documentados em docs/casos-de-teste.md.
@@ -64,5 +69,66 @@ class ValidarEmprestimoTest {
 
         // Assert
         assertEquals(45, prazo);
+    }
+
+    // ---------------------------------------------------------------------
+    // Bloqueio por limite: Análise do Valor Limite (limite - 1, limite, limite + 1)
+    // ---------------------------------------------------------------------
+
+    @ParameterizedTest(name = "{0} - {1}: {2} emprestado(s) + 1 solicitado = aprovado, prazo {3} dias")
+    @CsvSource({
+        "CT04, GRADUACAO,     1, 15",
+        "CT05, GRADUACAO,     2, 15",
+        "CT07, POS_GRADUACAO, 3, 30",
+        "CT08, POS_GRADUACAO, 4, 30",
+        "CT10, PROFESSOR,     8, 45",
+        "CT11, PROFESSOR,     9, 45"
+    })
+    @DisplayName("CT04/05/07/08/10/11 - Soma até o limite do perfil aprova o empréstimo")
+    void somaAteOLimiteDoPerfilAprovaEmprestimo(String caso, PerfilUsuario perfil, int livrosEmprestados,
+            int prazoEsperado) {
+        // Arrange
+        int livrosSolicitados = 1;
+
+        // Act
+        int prazo = calculadora.validarEmprestimo(perfil, livrosEmprestados, livrosSolicitados, false);
+
+        // Assert
+        assertEquals(prazoEsperado, prazo, caso);
+    }
+
+    @ParameterizedTest(name = "{0} - {1}: {2} emprestado(s) + {3} solicitado(s) = recusado")
+    @CsvSource({
+        "CT06, GRADUACAO,     3,  1",
+        "CT09, POS_GRADUACAO, 5,  1",
+        "CT12, PROFESSOR,     10, 1",
+        "CT13, GRADUACAO,     0,  4"
+    })
+    @DisplayName("CT06/09/12/13 - Soma acima do limite do perfil recusa o empréstimo")
+    void somaAcimaDoLimiteDoPerfilRecusaEmprestimo(String caso, PerfilUsuario perfil, int livrosEmprestados,
+            int livrosSolicitados) {
+        // Arrange
+        boolean possuiPendencias = false;
+
+        // Act
+        LimiteEmprestimoExcedidoException erro = assertThrows(LimiteEmprestimoExcedidoException.class,
+                () -> calculadora.validarEmprestimo(perfil, livrosEmprestados, livrosSolicitados, possuiPendencias));
+
+        // Assert
+        assertInstanceOf(RegraNegocioException.class, erro, caso);
+        assertTrue(erro.getMessage().toLowerCase().contains("limite"), caso);
+    }
+
+    @Test
+    @DisplayName("CT14 - Extremo do int: Integer.MAX_VALUE emprestados + 1 é recusado (sem estouro da soma)")
+    void somaNoExtremoDoIntNaoEstouraERecusaEmprestimo() {
+        // Arrange
+        int livrosEmprestados = Integer.MAX_VALUE;
+        int livrosSolicitados = 1;
+
+        // Act + Assert
+        assertThrows(LimiteEmprestimoExcedidoException.class,
+                () -> calculadora.validarEmprestimo(PerfilUsuario.PROFESSOR, livrosEmprestados, livrosSolicitados,
+                        false));
     }
 }

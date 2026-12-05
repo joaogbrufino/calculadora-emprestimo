@@ -7,6 +7,20 @@ public class CalculadoraEmprestimo {
 
     public int validarEmprestimo(PerfilUsuario perfil, int livrosEmprestados, int livrosSolicitados,
             boolean possuiPendencias) {
+        if (perfil == null) {
+            throw new IllegalArgumentException("Perfil de usuário nulo ou desconhecido.");
+        }
+        if (livrosEmprestados < 0) {
+            throw new IllegalArgumentException("Quantidade de livros emprestados inválida.");
+        }
+        if (livrosSolicitados < 1) {
+            throw new IllegalArgumentException("Quantidade de livros solicitados inválida.");
+        }
+        if (possuiPendencias) {
+            throw new PendenciaFinanceiraException(
+                    "Empréstimo recusado: usuário possui pendências financeiras ou atrasos.");
+        }
+
         int limite;
         int prazo;
         if (perfil == PerfilUsuario.GRADUACAO) {

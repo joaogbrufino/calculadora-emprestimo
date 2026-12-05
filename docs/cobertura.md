@@ -34,3 +34,19 @@ ao menos um caso para o lado verdadeiro e outro para o lado falso: perfis, valid
 entrada, pendência, limite, faixas de multa, teto e conversão de código de perfil. Por isso
 não foi necessário criar testes complementares para atingir a meta de ≥ 90% de cobertura de
 ramos.
+
+## Após a refatoração
+
+| Classe | Instruções | Ramos (decisões) | Linhas |
+|---|---|---|---|
+| `CalculadoraEmprestimo` | 126/126 | 10/10 | 32/32 |
+| `PerfilUsuario` | 81/81 | 4/4 | 17/17 |
+| `RegraNegocioException` | 4/4 | — | 2/2 |
+| `PendenciaFinanceiraException` | 4/4 | — | 2/2 |
+| `LimiteEmprestimoExcedidoException` | 4/4 | — | 2/2 |
+| **Total** | **219/219 (100%)** | **14/14 (100%)** | **55/55 (100%)** |
+
+A cobertura continuou em 100%. O total de ramos caiu de 32 para 14 porque parte das decisões
+passou a ser dados do enum `PerfilUsuario` e chamadas a `Math.min` / `Math.max` /
+`BigDecimal.min`, que a cobertura de ramos não enxerga. Por isso os testes de valor limite
+continuam essenciais (ver `analise-mutacao.md`).

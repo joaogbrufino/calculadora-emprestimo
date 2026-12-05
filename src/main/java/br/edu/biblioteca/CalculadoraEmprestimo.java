@@ -7,12 +7,24 @@ public class CalculadoraEmprestimo {
 
     public int validarEmprestimo(PerfilUsuario perfil, int livrosEmprestados, int livrosSolicitados,
             boolean possuiPendencias) {
+        int limite;
+        int prazo;
         if (perfil == PerfilUsuario.GRADUACAO) {
-            return 15;
+            limite = 3;
+            prazo = 15;
+        } else if (perfil == PerfilUsuario.POS_GRADUACAO) {
+            limite = 5;
+            prazo = 30;
+        } else {
+            limite = 10;
+            prazo = 45;
         }
-        if (perfil == PerfilUsuario.POS_GRADUACAO) {
-            return 30;
+
+        long total = (long) livrosEmprestados + livrosSolicitados;
+        if (total > limite) {
+            throw new LimiteEmprestimoExcedidoException(
+                    "Empréstimo recusado: limite de " + limite + " livros excedido.");
         }
-        return 45;
+        return prazo;
     }
 }

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * RF01 — Elegibilidade e Prazo de Empréstimo. Casos documentados em docs/casos-de-teste.md.
@@ -130,5 +131,85 @@ class ValidarEmprestimoTest {
         assertThrows(LimiteEmprestimoExcedidoException.class,
                 () -> calculadora.validarEmprestimo(PerfilUsuario.PROFESSOR, livrosEmprestados, livrosSolicitados,
                         false));
+    }
+
+    // ---------------------------------------------------------------------
+    // Bloqueio por pendência (CV08)
+    // ---------------------------------------------------------------------
+
+    @Test
+    @DisplayName("CT15 - Usuário com pendência tem o empréstimo recusado")
+    void usuarioComPendenciaTemEmprestimoRecusado() {
+        // Arrange
+        PerfilUsuario perfil = PerfilUsuario.GRADUACAO;
+        boolean possuiPendencias = true;
+
+        // Act
+        PendenciaFinanceiraException erro = assertThrows(PendenciaFinanceiraException.class,
+                () -> calculadora.validarEmprestimo(perfil, 0, 1, possuiPendencias));
+
+        // Assert
+        assertInstanceOf(RegraNegocioException.class, erro);
+        assertTrue(erro.getMessage().toLowerCase().contains("pend"));
+    }
+
+    @Test
+    @DisplayName("CT16 - Pendência tem prioridade sobre o limite excedido")
+    void pendenciaTemPrioridadeSobreLimiteExcedido() {
+        // Arrange: 3 + 1 também excederia o limite da Graduação
+        int livrosEmprestados = 3;
+        int livrosSolicitados = 1;
+
+        // Act + Assert
+        assertThrows(PendenciaFinanceiraException.class,
+                () -> calculadora.validarEmprestimo(PerfilUsuario.GRADUACAO, livrosEmprestados, livrosSolicitados,
+                        true));
+    }
+
+    // ---------------------------------------------------------------------
+    // Entradas inválidas (CI01, CI04, CI05)
+    // ---------------------------------------------------------------------
+
+    @Test
+    @DisplayName("CT17 - Perfil nulo lança IllegalArgumentException")
+    void perfilNuloLancaIllegalArgumentException() {
+        // Arrange
+        PerfilUsuario perfil = null;
+
+        // Act
+        IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                () -> calculadora.validarEmprestimo(perfil, 0, 1, false));
+
+        // Assert
+        assertTrue(erro.getMessage().toLowerCase().contains("perfil"));
+    }
+
+    @Test
+    @DisplayName("CT18 - Livros emprestados negativo (-1) lança IllegalArgumentException")
+    void livrosEmprestadosNegativoLancaIllegalArgumentException() {
+        // Arrange
+        int livrosEmprestados = -1;
+
+        // Act
+        IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                () -> calculadora.validarEmprestimo(PerfilUsuario.GRADUACAO, livrosEmprestados, 1, false));
+
+        // Assert
+        assertTrue(erro.getMessage().contains("emprestados"));
+    }
+
+    @ParameterizedTest(name = "livrosSolicitados = {0}")
+    @ValueSource(ints = {0, -1})
+    @DisplayName("CT19/CT20 - Livros solicitados menor que 1 lança IllegalArgumentException")
+    void livrosSolicitadosMenorQueUmLancaIllegalArgumentException(int livrosSolicitados) {
+        // Arrange
+        PerfilUsuario perfil = PerfilUsuario.GRADUACAO;
+
+        // Act
+        IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                () -> calculadora.validarEmprestimo(perfil, 0, livrosSolicitados, false));
+
+        // Assert
+        assertTrue(erro.getMessage().contains("solicitados"));
     }
 }

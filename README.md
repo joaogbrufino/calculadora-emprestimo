@@ -25,13 +25,13 @@ Trabalho final de **Testes Automatizados** · Engenharia de Software · UniRV
 ![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?style=flat-square&logo=conventionalcommits&logoColor=white)
 ![Último commit](https://img.shields.io/github/last-commit/joaogbrufino/calculadora-emprestimo?style=flat-square&label=%C3%BAltimo%20commit)
 
-[Sobre](#-sobre) · [Regras de negócio](#-regras-de-negócio) · [Como executar](#-como-executar) · [Qualidade](#-qualidade) · [Estrutura](#-estrutura) · [Documentação](#-documentação)
+[Sobre](#sobre) · [Regras de negócio](#regras-de-negócio) · [Como executar](#como-executar) · [Qualidade](#qualidade) · [Estrutura](#estrutura) · [Documentação](#documentação)
 
 </div>
 
 ---
 
-## 📌 Sobre
+## Sobre
 
 O componente **`CalculadoraEmprestimo`** concentra as regras de negócio de empréstimo de uma
 biblioteca universitária:
@@ -46,15 +46,15 @@ histórico de commits. Os casos de teste foram projetados por **Partição de Eq
 **Análise do Valor Limite**. A suíte foi validada com **cobertura de código**, **análise de
 mutantes** e **análise estática**.
 
-## 📚 Regras de negócio
+## Regras de negócio
 
 ### RF01: elegibilidade e prazo
 
 | Perfil | Limite de livros simultâneos | Prazo de devolução |
 |---|:---:|:---:|
-| 🎓 Graduação | 3 | 15 dias |
-| 🎓 Pós-Graduação | 5 | 30 dias |
-| 👩‍🏫 Professor | 10 | 45 dias |
+| Graduação | 3 | 15 dias |
+| Pós-Graduação | 5 | 30 dias |
+| Professor | 10 | 45 dias |
 
 As verificações seguem esta ordem:
 
@@ -81,7 +81,7 @@ flowchart LR
 > Dias negativos, perfil nulo ou desconhecido e quantidades inválidas lançam
 > `IllegalArgumentException`.
 
-## 🚀 Como executar
+## Como executar
 
 **Pré-requisito:** JDK 17 ou superior. Não é preciso instalar o Maven: o projeto usa o Maven Wrapper.
 
@@ -97,7 +97,7 @@ cd calculadora-emprestimo
 
 O relatório de cobertura fica em `target/site/jacoco/index.html`.
 
-## ✅ Qualidade
+## Qualidade
 
 | Indicador | Resultado |
 |---|---|
@@ -138,7 +138,7 @@ O relatório de cobertura fica em `target/site/jacoco/index.html`.
 
 </details>
 
-## 🗂️ Estrutura
+## Estrutura
 
 ```
 src/main/java/br/edu/biblioteca/
@@ -152,7 +152,7 @@ config/                                     # regras do PMD e do Checkstyle
 docs/                                       # documentação técnica
 ```
 
-## 📄 Documentação
+## Documentação
 
 | Documento | Conteúdo |
 |---|---|
@@ -161,7 +161,7 @@ docs/                                       # documentação técnica
 | [Análise de mutantes](docs/analise-mutacao.md) | Mutantes inseridos, testes que falharam e mutante equivalente |
 | [Análise estática](docs/analise-estatica.md) | Apontamentos iniciais, refatoração e comparativo |
 
-## 👤 Autor
+## Autor
 
 **João Guilherme Batista Rufino** · [@joaogbrufino](https://github.com/joaogbrufino)
 

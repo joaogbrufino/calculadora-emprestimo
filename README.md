@@ -161,9 +161,11 @@ docs/                                       # documentação técnica
 | [Análise de mutantes](docs/analise-mutacao.md) | Mutantes inseridos, testes que falharam e mutante equivalente |
 | [Análise estática](docs/analise-estatica.md) | Apontamentos iniciais, refatoração e comparativo |
 
-## Autor
+## Autores
 
 **João Guilherme Batista Rufino** · [@joaogbrufino](https://github.com/joaogbrufino)
+
+**Felipy Chimango Tavares Dias**
 
 <div align="center">
 
